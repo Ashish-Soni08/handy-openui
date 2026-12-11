@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { Cpu, Radio, Sparkles, Wifi, WifiOff } from "lucide-react";
+import { Cpu, Radio, Sliders, Wifi, WifiOff } from "lucide-react";
 import { useOpenUIStore } from "@/stores/openuiStore";
 import { BUILTIN_STT_MODELS } from "@/lib/voice/stt-provider";
 import type {
@@ -28,25 +28,11 @@ export const OpenUISettingsPanel: React.FC = () => {
 
   return (
     <div className="handy-oui-drawer" data-testid="openui-settings-panel">
-      <div className="handy-oui-card-header" style={{ marginBottom: 10 }}>
-        <div>
-          <h4 className="handy-oui-card-title">
-            {t("openui.settings.title")}
-          </h4>
-          <p className="handy-oui-card-subtitle">
-            {t("openui.settings.subtitle")}
-          </p>
-        </div>
-      </div>
-
-      {/* Pluggable STT Model Registry */}
-      <div style={{ marginBottom: 12 }}>
-        <div className="handy-oui-badges" style={{ marginBottom: 8 }}>
-          <span className="handy-oui-chip is-accent">
-            <Cpu size={11} />
-            <span>{t("openui.settings.sttSection")}</span>
-          </span>
-        </div>
+      <div className="handy-oui-settings-section">
+        <span className="handy-oui-section-kicker">
+          <Cpu size={11} />
+          <span>{t("openui.settings.sttSection")}</span>
+        </span>
         <div className="handy-oui-settings-grid">
           <div className="handy-oui-field">
             <label htmlFor="oui-stt-model">
@@ -62,7 +48,7 @@ export const OpenUISettingsPanel: React.FC = () => {
             >
               {BUILTIN_STT_MODELS.map((m) => (
                 <option key={m.id} value={m.id}>
-                  {`${m.label} — ${m.costLabel}`}
+                  {`${m.label} · ${m.costLabel}`}
                 </option>
               ))}
             </select>
@@ -77,6 +63,8 @@ export const OpenUISettingsPanel: React.FC = () => {
                 <input
                   id="oui-hf-repo"
                   type="text"
+                  autoComplete="off"
+                  spellCheck={false}
                   value={sttConfig.customHfRepoId}
                   onChange={(e) =>
                     void updateSttConfig({ customHfRepoId: e.target.value })
@@ -91,6 +79,8 @@ export const OpenUISettingsPanel: React.FC = () => {
                 <input
                   id="oui-hf-local"
                   type="text"
+                  autoComplete="off"
+                  spellCheck={false}
                   value={sttConfig.customLocalModelId}
                   onChange={(e) =>
                     void updateSttConfig({ customLocalModelId: e.target.value })
@@ -105,11 +95,13 @@ export const OpenUISettingsPanel: React.FC = () => {
                 <input
                   id="oui-hf-endpoint"
                   type="url"
+                  autoComplete="off"
+                  spellCheck={false}
                   value={sttConfig.customEndpointUrl}
                   onChange={(e) =>
                     void updateSttConfig({ customEndpointUrl: e.target.value })
                   }
-                  placeholder="https://api-inference.huggingface.co/models/..."
+                  placeholder="https://api-inference.huggingface.co/models/…"
                 />
               </div>
             </>
@@ -117,14 +109,11 @@ export const OpenUISettingsPanel: React.FC = () => {
         </div>
       </div>
 
-      {/* Two-Mode Voice-to-UI Engine */}
-      <div>
-        <div className="handy-oui-badges" style={{ marginBottom: 8 }}>
-          <span className="handy-oui-chip is-accent">
-            <Sparkles size={11} />
-            <span>{t("openui.settings.engineSection")}</span>
-          </span>
-        </div>
+      <div className="handy-oui-settings-section">
+        <span className="handy-oui-section-kicker">
+          <Sliders size={11} />
+          <span>{t("openui.settings.engineSection")}</span>
+        </span>
 
         <div className="handy-oui-settings-grid">
           <div className="handy-oui-field">
@@ -184,11 +173,13 @@ export const OpenUISettingsPanel: React.FC = () => {
                     <input
                       id="oui-nebius-key"
                       type="password"
+                      autoComplete="off"
+                      data-1p-ignore="true"
                       value={engineConfig.nebiusApiKey}
                       onChange={(e) =>
                         updateEngineConfig({ nebiusApiKey: e.target.value })
                       }
-                      placeholder="v1.nebius..."
+                      placeholder="v1.nebius…"
                     />
                   </div>
                   <div className="handy-oui-field">
@@ -198,6 +189,8 @@ export const OpenUISettingsPanel: React.FC = () => {
                     <input
                       id="oui-nebius-model"
                       type="text"
+                      autoComplete="off"
+                      spellCheck={false}
                       value={engineConfig.nebiusModel}
                       onChange={(e) =>
                         updateEngineConfig({ nebiusModel: e.target.value })
@@ -216,13 +209,15 @@ export const OpenUISettingsPanel: React.FC = () => {
                     <input
                       id="oui-gw-key"
                       type="password"
+                      autoComplete="off"
+                      data-1p-ignore="true"
                       value={engineConfig.openuiGatewayApiKey}
                       onChange={(e) =>
                         updateEngineConfig({
                           openuiGatewayApiKey: e.target.value,
                         })
                       }
-                      placeholder="oui_..."
+                      placeholder="oui_…"
                     />
                   </div>
                   <div className="handy-oui-field">
@@ -232,6 +227,8 @@ export const OpenUISettingsPanel: React.FC = () => {
                     <input
                       id="oui-gw-model"
                       type="text"
+                      autoComplete="off"
+                      spellCheck={false}
                       value={engineConfig.openuiGatewayModel}
                       onChange={(e) =>
                         updateEngineConfig({
@@ -252,6 +249,8 @@ export const OpenUISettingsPanel: React.FC = () => {
                     <input
                       id="oui-custom-url"
                       type="url"
+                      autoComplete="off"
+                      spellCheck={false}
                       value={engineConfig.customBaseUrl}
                       onChange={(e) =>
                         updateEngineConfig({ customBaseUrl: e.target.value })
@@ -265,6 +264,8 @@ export const OpenUISettingsPanel: React.FC = () => {
                     <input
                       id="oui-custom-model"
                       type="text"
+                      autoComplete="off"
+                      spellCheck={false}
                       value={engineConfig.customModel}
                       onChange={(e) =>
                         updateEngineConfig({ customModel: e.target.value })
@@ -285,11 +286,13 @@ export const OpenUISettingsPanel: React.FC = () => {
                 <input
                   id="oui-openai-key"
                   type="password"
+                  autoComplete="off"
+                  data-1p-ignore="true"
                   value={openaiApiKey}
                   onChange={(e) =>
                     updateRealtimeCredentials({ openaiApiKey: e.target.value })
                   }
-                  placeholder="sk-..."
+                  placeholder="sk-…"
                 />
               </div>
               <div className="handy-oui-field">
@@ -299,6 +302,8 @@ export const OpenUISettingsPanel: React.FC = () => {
                 <input
                   id="oui-realtime-model"
                   type="text"
+                  autoComplete="off"
+                  spellCheck={false}
                   value={openaiRealtimeModel}
                   onChange={(e) =>
                     updateRealtimeCredentials({
@@ -319,7 +324,9 @@ export const OpenUISettingsPanel: React.FC = () => {
                       : void connectRealtime()
                   }
                   className="handy-oui-btn handy-oui-btn-primary"
-                  disabled={!openaiApiKey.trim() && realtimeStatus !== "connected"}
+                  disabled={
+                    !openaiApiKey.trim() && realtimeStatus !== "connected"
+                  }
                 >
                   {realtimeStatus === "connected" ? (
                     <>
@@ -339,7 +346,7 @@ export const OpenUISettingsPanel: React.FC = () => {
         </div>
 
         {realtimeDetail && (
-          <p className="handy-oui-hint" style={{ marginTop: 6 }}>
+          <p className="handy-oui-hint" style={{ margin: "2px 0 0" }}>
             <Radio size={11} className="handy-oui-inline-icon" />{" "}
             {realtimeDetail}
           </p>

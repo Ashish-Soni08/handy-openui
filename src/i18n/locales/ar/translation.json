@@ -1023,16 +1023,18 @@
     },
     "placeholders": {
       "commandInputLabel": "Voice command or follow-up",
-      "speakOrType": "Speak a command or type one (e.g. 'turn my notes into a prioritized checklist')...",
-      "followUp": "Keep speaking to steer this UI (e.g. 'check off item 2', 'switch tone to concise', 'filter under $50')..."
+      "speakOrType": "Speak or type a command (e.g. “turn my notes into a checklist”)…",
+      "followUp": "Keep speaking to steer (e.g. “check off item 2”, “filter under $50”)…"
     },
     "status": {
-      "heard": "Heard: \"{{text}}\"",
-      "steered": "Voice steering applied: {{summary}}"
+      "heard": "Heard “{{text}}”",
+      "steered": "{{summary}}",
+      "sayNext": "Say next",
+      "heardShort": "“{{text}}”"
     },
     "empty": {
       "title": "Speak anywhere. Materialize the exact UI.",
-      "subtitle": "Press your Handy global hotkey — or pick a simulated voice command above — to stream an interactive OpenUI canvas right over your desktop."
+      "subtitle": "Press your Handy global hotkey, or choose a preset above, to stream an interactive OpenUI screen over your desktop."
     },
     "inspector": {
       "title": "@ui-sdk/react createAgent() Snapshot",
@@ -1056,7 +1058,7 @@
       "moveUp": "Move up",
       "moveDown": "Move down",
       "pasteChecklist": "Paste Checklist",
-      "voiceHint": "Try saying: \"check off item 2\" or \"show only high priority\""
+      "voiceHint": "Try saying “check off item 2” or “show only high priority”"
     },
     "reply": {
       "tones": {
@@ -1066,7 +1068,7 @@
       },
       "copyDraft": "Copy",
       "copied": "Copied draft to clipboard",
-      "voiceHint": "Try saying: \"switch tone to concise\" or \"paste into active app\""
+      "voiceHint": "Try saying “switch tone to concise” or press {{shortcut}} to paste"
     },
     "comparator": {
       "showing": "{{shown}} / {{total}} shown",
@@ -1080,7 +1082,7 @@
       "select": "Select",
       "selected": "Selected",
       "pasteDecision": "Paste Decision",
-      "voiceHint": "Try saying: \"filter under $50\" or \"paste decision into active app\""
+      "voiceHint": "Try saying “filter under $50” or “paste decision into active app”"
     },
     "focus": {
       "running": "Running",
@@ -1090,7 +1092,7 @@
       "reset": "Reset",
       "atMinute": "@ {{minute}}m",
       "pastePlan": "Paste Plan",
-      "voiceHint": "Try saying: \"start timer\", \"check off milestone 1\", or \"pause timer\""
+      "voiceHint": "Try saying “start timer”, “check off milestone 1”, or “pause timer”"
     },
     "settings": {
       "title": "Voice-to-UI Configuration",

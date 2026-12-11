@@ -57,7 +57,9 @@ const VoiceChecklistView: React.FC<{ props: VoiceChecklistProps }> = ({
   const initialItems = useMemo<LocalItem[]>(
     () =>
       (Array.isArray(props.items) ? props.items : [])
-        .filter((item): item is NonNullable<typeof item> => Boolean(item && typeof item === "object"))
+        .filter((item): item is NonNullable<typeof item> =>
+          Boolean(item && typeof item === "object"),
+        )
         .map((item, idx) => ({
           id: item.id || `item-${idx + 1}`,
           label: item.label || "",
@@ -83,7 +85,9 @@ const VoiceChecklistView: React.FC<{ props: VoiceChecklistProps }> = ({
       const doneById = new Map(prev.map((p) => [p.id, p.done]));
       return initialItems.map((item) => ({
         ...item,
-        done: doneById.has(item.id) ? Boolean(doneById.get(item.id)) : item.done,
+        done: doneById.has(item.id)
+          ? Boolean(doneById.get(item.id))
+          : item.done,
       }));
     });
   }, [propsSignature, initialItems]);
@@ -166,7 +170,7 @@ const VoiceChecklistView: React.FC<{ props: VoiceChecklistProps }> = ({
       <div className="handy-oui-progress-track" aria-hidden="true">
         <div
           className="handy-oui-progress-fill"
-          style={{ width: `${progressPct}%` }}
+          style={{ transform: `scaleX(${progressPct / 100})` }}
         />
       </div>
 
@@ -214,7 +218,9 @@ const VoiceChecklistView: React.FC<{ props: VoiceChecklistProps }> = ({
             <Checkbox
               aria-label={`Item ${idx + 1}: ${item.label}`}
               checked={item.done}
-              onCheckedChange={(checked) => handleToggle(item.id, checked === true)}
+              onCheckedChange={(checked) =>
+                handleToggle(item.id, checked === true)
+              }
               className="handy-oui-checkbox"
             >
               <CheckboxIndicator className="handy-oui-checkbox-ind">
@@ -222,7 +228,10 @@ const VoiceChecklistView: React.FC<{ props: VoiceChecklistProps }> = ({
               </CheckboxIndicator>
             </Checkbox>
 
-            <div className="handy-oui-checklist-body">
+            <div
+              className="handy-oui-checklist-body"
+              onClick={() => handleToggle(item.id, !item.done)}
+            >
               <div className="handy-oui-checklist-line">
                 <span className="handy-oui-checklist-label">{item.label}</span>
                 <span

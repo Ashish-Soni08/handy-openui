@@ -34,13 +34,18 @@ const FocusPlannerView: React.FC<{ props: FocusPlannerProps }> = ({
   props,
 }) => {
   const { t } = useTranslation();
-  const totalSeconds = Math.max(60, Math.round((props.durationMinutes || 25) * 60));
+  const totalSeconds = Math.max(
+    60,
+    Math.round((props.durationMinutes || 25) * 60),
+  );
   const [remainingSeconds, setRemainingSeconds] = useState(totalSeconds);
   const [running, setRunning] = useState(false);
   const incomingMilestones = useMemo(
     () =>
       (Array.isArray(props.milestones) ? props.milestones : [])
-        .filter((m): m is NonNullable<typeof m> => Boolean(m && typeof m === "object"))
+        .filter((m): m is NonNullable<typeof m> =>
+          Boolean(m && typeof m === "object"),
+        )
         .map((m, idx) => ({
           id: m.id || `m-${idx + 1}`,
           label: m.label || "",
@@ -50,7 +55,9 @@ const FocusPlannerView: React.FC<{ props: FocusPlannerProps }> = ({
     [props.milestones],
   );
   const [milestones, setMilestones] = useState(incomingMilestones);
-  const milestonesSig = incomingMilestones.map((m) => `${m.id}:${m.label}`).join("|");
+  const milestonesSig = incomingMilestones
+    .map((m) => `${m.id}:${m.label}`)
+    .join("|");
   useEffect(() => {
     setMilestones((prev) => {
       const doneMap = new Map(prev.map((p) => [p.id, p.done]));
@@ -69,7 +76,8 @@ const FocusPlannerView: React.FC<{ props: FocusPlannerProps }> = ({
 
   useEffect(() => {
     if (!running) return;
-    const timer = window.setInterval(() => {
+    const tick = () => {
+      if (document.hidden) return;
       setRemainingSeconds((prev) => {
         if (prev <= 1) {
           setRunning(false);
@@ -77,7 +85,8 @@ const FocusPlannerView: React.FC<{ props: FocusPlannerProps }> = ({
         }
         return prev - 1;
       });
-    }, 1000);
+    };
+    const timer = window.setInterval(tick, 1000);
     return () => window.clearInterval(timer);
   }, [running]);
 
@@ -90,7 +99,8 @@ const FocusPlannerView: React.FC<{ props: FocusPlannerProps }> = ({
   const progress = 1 - remainingSeconds / totalSeconds;
   const ringRadius = 38;
   const ringCircumference = 2 * Math.PI * ringRadius;
-  const dashOffset = ringCircumference * (1 - Math.min(1, Math.max(0, progress)));
+  const dashOffset =
+    ringCircumference * (1 - Math.min(1, Math.max(0, progress)));
 
   const handleToggleMilestone = (id: string, checked: boolean) => {
     setMilestones((prev) =>
@@ -130,9 +140,7 @@ const FocusPlannerView: React.FC<{ props: FocusPlannerProps }> = ({
           className={`handy-oui-pill-metric ${running ? "is-live" : ""}`}
           data-testid="focus-timer-state"
         >
-          {running
-            ? t("openui.focus.running")
-            : t("openui.focus.paused")}
+          {running ? t("openui.focus.running") : t("openui.focus.paused")}
         </span>
       </div>
 
@@ -143,7 +151,12 @@ const FocusPlannerView: React.FC<{ props: FocusPlannerProps }> = ({
             className="handy-oui-ring"
             aria-hidden="true"
           >
-            <circle cx="48" cy="48" r={ringRadius} className="handy-oui-ring-bg" />
+            <circle
+              cx="48"
+              cy="48"
+              r={ringRadius}
+              className="handy-oui-ring-bg"
+            />
             <circle
               cx="48"
               cy="48"
@@ -160,14 +173,16 @@ const FocusPlannerView: React.FC<{ props: FocusPlannerProps }> = ({
 
         <div className="handy-oui-focus-controls">
           <Button
-            aria-label={
-              running ? "Pause timer" : "Start timer"
-            }
+            aria-label={running ? "Pause timer" : "Start timer"}
             onClick={() => setRunning((r) => !r)}
             className="handy-oui-btn handy-oui-btn-primary"
             data-testid="focus-toggle-btn"
           >
-            {running ? <Pause size={14} /> : <Play size={14} className="handy-oui-play-icon" />}
+            {running ? (
+              <Pause size={14} />
+            ) : (
+              <Play size={14} className="handy-oui-play-icon" />
+            )}
             <span>
               {running ? t("openui.focus.pause") : t("openui.focus.start")}
             </span>
@@ -205,7 +220,10 @@ const FocusPlannerView: React.FC<{ props: FocusPlannerProps }> = ({
                 <Check size={12} strokeWidth={2.8} />
               </CheckboxIndicator>
             </Checkbox>
-            <div className="handy-oui-checklist-body">
+            <div
+              className="handy-oui-checklist-body"
+              onClick={() => handleToggleMilestone(m.id, !m.done)}
+            >
               <div className="handy-oui-checklist-line">
                 <span className="handy-oui-checklist-label">{m.label}</span>
                 <span className="handy-oui-priority-badge priority-medium">

@@ -45,17 +45,20 @@ test.describe("Handy OpenUI Voice Overlay", () => {
     await expect(page.getByTestId("checklist-item-c1")).toBeVisible();
     await expect(page.getByTestId("checklist-item-c3")).toHaveCount(0);
 
-    // Open ui-sdk Agent Inspector and verify mounted controls are snapshotted
+    // Open ui-sdk Agent Inspector, verify snapshot, and dismiss with Escape
     await page.getByTestId("toggle-inspector-btn").click();
     await expect(page.getByTestId("agent-snapshot-json")).toContainText(
       '"component": "checkbox"',
     );
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("agent-snapshot-json")).toHaveCount(0);
 
-    // Voice-steer paste back into active app
+    // Voice-steer paste back into active app — HUD stays a single compact bar
     await page
       .getByTestId("voice-command-input")
       .fill("Paste checklist into active app");
     await page.getByTestId("voice-submit-btn").click();
+    await expect(page.getByTestId("openui-hud-bar")).toHaveCount(1);
     await expect(page.getByTestId("openui-paste-banner")).toBeVisible();
 
     expect(errors).toEqual([]);

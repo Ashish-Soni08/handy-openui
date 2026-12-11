@@ -45,6 +45,10 @@ const ReplyDrafterView: React.FC<{ props: ReplyDrafterProps }> = ({
   }, [props.conciseDraft, props.warmDraft, props.directDraft]);
 
   const activeText = drafts[tone] ?? "";
+  const isMac =
+    typeof navigator !== "undefined" &&
+    /mac/i.test(navigator.platform || navigator.userAgent);
+  const pasteShortcutLabel = isMac ? "⌘+Enter" : "Ctrl+Enter";
 
   const handleDraftChange = (nextValue: string) => {
     setDrafts((prev) => ({ ...prev, [tone]: nextValue }));
@@ -58,9 +62,7 @@ const ReplyDrafterView: React.FC<{ props: ReplyDrafterProps }> = ({
 
   const handleCopy = async () => {
     const result = await pasteIntoActiveApp(activeText);
-    setStatusMessage(
-      result.ok ? t("openui.reply.copied") : result.message,
-    );
+    setStatusMessage(result.ok ? t("openui.reply.copied") : result.message);
     window.setTimeout(() => setStatusMessage(null), 2400);
   };
 
@@ -112,6 +114,12 @@ const ReplyDrafterView: React.FC<{ props: ReplyDrafterProps }> = ({
         aria-label="Draft message"
         value={activeText}
         onValueChange={handleDraftChange}
+        onKeyDown={(e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+            e.preventDefault();
+            void handlePaste();
+          }
+        }}
         rows={5}
         className="handy-oui-textarea"
         data-testid="reply-textarea"
@@ -119,7 +127,8 @@ const ReplyDrafterView: React.FC<{ props: ReplyDrafterProps }> = ({
 
       <div className="handy-oui-card-footer">
         <span className="handy-oui-hint" data-testid="reply-status">
-          {statusMessage ?? t("openui.reply.voiceHint")}
+          {statusMessage ??
+            t("openui.reply.voiceHint", { shortcut: pasteShortcutLabel })}
         </span>
         <div className="handy-oui-btn-row">
           <Button

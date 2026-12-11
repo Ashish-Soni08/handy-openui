@@ -144,10 +144,16 @@ const OptionComparatorView: React.FC<{ props: OptionComparatorProps }> = ({
           </SegmentedControlItem>
         </SegmentedControl>
 
-        <div className="handy-oui-budget-field">
-          <span className="handy-oui-budget-prefix">{currency}</span>
+        <div className="handy-oui-budget-wrap">
+          <span className="handy-oui-budget-prefix" aria-hidden="true">
+            {currency}
+          </span>
           <Input
             aria-label="Max budget"
+            inputMode="numeric"
+            autoComplete="off"
+            spellCheck={false}
+            data-1p-ignore="true"
             value={maxBudgetInput}
             onValueChange={handleBudgetInputChange}
             placeholder={t("openui.comparator.maxPlaceholder")}
@@ -166,7 +172,9 @@ const OptionComparatorView: React.FC<{ props: OptionComparatorProps }> = ({
           {filteredOptions.map((opt, optIdx) => {
             const optId = opt.id || `opt-${optIdx}`;
             const isSelected = optId === selectedId;
-            const highlights = Array.isArray(opt.highlights) ? opt.highlights : [];
+            const highlights = Array.isArray(opt.highlights)
+              ? opt.highlights
+              : [];
             return (
               <div
                 key={optId}
@@ -174,7 +182,9 @@ const OptionComparatorView: React.FC<{ props: OptionComparatorProps }> = ({
                 data-testid={`option-card-${optId}`}
               >
                 <div className="handy-oui-option-top">
-                  <span className="handy-oui-option-name">{opt.name || ""}</span>
+                  <span className="handy-oui-option-name">
+                    {opt.name || ""}
+                  </span>
                   {(opt.badge || opt.recommended) && (
                     <span className="handy-oui-option-badge">
                       <span>{opt.badge || t("openui.comparator.topPick")}</span>

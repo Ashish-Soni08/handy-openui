@@ -30,7 +30,6 @@ import {
 import { pasteIntoActiveApp } from "@/lib/voice/paste-bridge";
 
 interface OpenUIVoiceCanvasProps {
-  /** True when rendered inside the dedicated floating Tauri openui_overlay window. */
   overlayMode?: boolean;
 }
 
@@ -65,6 +64,7 @@ export const OpenUIVoiceCanvas: React.FC<OpenUIVoiceCanvasProps> = ({
 
   const [commandText, setCommandText] = useState("");
   const stopSpeechRef = useRef<(() => void) | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const activeStt = useMemo(
     () => getSttModelDescriptor(sttConfig),
@@ -76,13 +76,11 @@ export const OpenUIVoiceCanvas: React.FC<OpenUIVoiceCanvasProps> = ({
     [activePresetId],
   );
 
-  // Determine theme mode from Handy's document attribute or OS preference.
   const isLightTheme =
     typeof document !== "undefined" &&
     document.documentElement.dataset.theme === "light" &&
     !overlayMode;
 
-  // Listen for transcripts streamed from Handy's native Rust global shortcut pipeline.
   useEffect(() => {
     let cleanupTranscript: (() => void) | null = null;
     let cleanupRecording: (() => void) | null = null;
@@ -116,7 +114,26 @@ export const OpenUIVoiceCanvas: React.FC<OpenUIVoiceCanvasProps> = ({
     };
   }, [setListening, submitVoiceCommand]);
 
-  // Refresh ui-sdk agent snapshot whenever OpenUI code finishes rendering.
+  // Escape dismisses open Settings/Inspector drawers and restores focus to the command bar.
+  // Use capture phase so third-party UI libraries do not swallow Escape before drawers close.
+  useEffect(() => {
+    if (!showSettings && !showInspector) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (showSettings) {
+        event.preventDefault();
+        toggleSettings();
+        inputRef.current?.focus();
+      } else if (showInspector) {
+        event.preventDefault();
+        toggleInspector();
+        inputRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [showSettings, showInspector, toggleSettings, toggleInspector]);
+
   useEffect(() => {
     if (status === "ready" && openuiCode) {
       const id = window.setTimeout(() => refreshAgentSnapshot(), 50);
@@ -163,7 +180,6 @@ export const OpenUIVoiceCanvas: React.FC<OpenUIVoiceCanvasProps> = ({
       stopSpeechRef.current = stopFn;
       setListening(true);
     } else {
-      // In headless / no-SpeechRecognition environments, cycle a realistic simulated voice flow.
       const nextPreset =
         DEMO_PRESETS[
           (DEMO_PRESETS.findIndex((p) => p.id === activePresetId) + 1) %
@@ -190,12 +206,50 @@ export const OpenUIVoiceCanvas: React.FC<OpenUIVoiceCanvasProps> = ({
         ? t("openui.badges.demoMode")
         : t("openui.badges.freeMode");
 
+  // Unify error, paste confirmation, steering result, and live transcript into one compact HUD bar.
+  const hudState = useMemo(() => {
+    if (errorMessage) {
+      return {
+        tone: "is-error" as const,
+        testId: "openui-error-banner",
+        primary: errorMessage,
+      };
+    }
+    if (lastPaste) {
+      return {
+        tone: "is-success" as const,
+        testId: "openui-paste-banner",
+        primary: lastPaste.message,
+      };
+    }
+    if (lastSteering) {
+      return {
+        tone: lastSteering.ok ? ("is-success" as const) : ("is-error" as const),
+        testId: "openui-steering-banner",
+        primary: t("openui.status.steered", { summary: lastSteering.summary }),
+      };
+    }
+    if (activeTranscript) {
+      return {
+        tone: "" as const,
+        testId: "openui-transcript-banner",
+        primary: t("openui.status.heard", { text: activeTranscript }),
+      };
+    }
+    return null;
+  }, [errorMessage, lastPaste, lastSteering, activeTranscript, t]);
+
+  const showSecondaryTranscript = Boolean(
+    hudState &&
+    hudState.testId !== "openui-transcript-banner" &&
+    activeTranscript,
+  );
+
   return (
     <div
       className={`handy-oui-shell ${overlayMode ? "is-overlay" : "is-embedded"}`}
       data-testid="openui-voice-canvas"
     >
-      {/* Floating glass header bar (draggable in Tauri overlay mode) */}
       <header
         className="handy-oui-header"
         data-tauri-drag-region={overlayMode ? "" : undefined}
@@ -203,20 +257,28 @@ export const OpenUIVoiceCanvas: React.FC<OpenUIVoiceCanvasProps> = ({
         <div className="handy-oui-brand">
           <div
             className={`handy-oui-mark ${
-              status === "listening" || status === "streaming" ? "is-active" : ""
+              status === "listening" || status === "streaming"
+                ? "is-active"
+                : ""
             }`}
           >
-            <HandyHand width={17} height={17} />
+            <HandyHand width={16} height={16} />
           </div>
-          <div>
+          <div className="handy-oui-brand-copy">
             <h2 className="handy-oui-brand-title">{t("openui.title")}</h2>
-            <div className="handy-oui-badges">
-              <span className="handy-oui-chip" data-testid="active-stt-badge">
+            <div className="handy-oui-meta-line">
+              <span
+                className="handy-oui-meta-item"
+                data-testid="active-stt-badge"
+              >
                 <Cpu size={10} />
                 <span>{activeStt.label}</span>
               </span>
+              <span className="handy-oui-meta-dot" aria-hidden="true">
+                ·
+              </span>
               <span
-                className={`handy-oui-chip ${
+                className={`handy-oui-meta-item ${
                   realtimeStatus === "connected" ? "is-live" : "is-accent"
                 }`}
                 data-testid="active-mode-badge"
@@ -224,17 +286,21 @@ export const OpenUIVoiceCanvas: React.FC<OpenUIVoiceCanvasProps> = ({
                 <span>{engineModeBadge}</span>
               </span>
               {agentSnapshot.length > 0 && (
-                <span
-                  className="handy-oui-chip is-live"
-                  data-testid="agent-control-count"
-                >
-                  <Bot size={10} />
-                  <span>
-                    {t("openui.badges.controls", {
-                      count: agentSnapshot.length,
-                    })}
+                <>
+                  <span className="handy-oui-meta-dot" aria-hidden="true">
+                    ·
                   </span>
-                </span>
+                  <span
+                    className="handy-oui-meta-item is-live"
+                    data-testid="agent-control-count"
+                  >
+                    <span>
+                      {t("openui.badges.controls", {
+                        count: agentSnapshot.length,
+                      })}
+                    </span>
+                  </span>
+                </>
               )}
             </div>
           </div>
@@ -244,8 +310,9 @@ export const OpenUIVoiceCanvas: React.FC<OpenUIVoiceCanvasProps> = ({
           <button
             type="button"
             onClick={toggleInspector}
-            className="handy-oui-icon-btn"
+            className={`handy-oui-icon-btn ${showInspector ? "is-active" : ""}`}
             aria-label={t("openui.actions.toggleInspector")}
+            aria-pressed={showInspector}
             title={t("openui.actions.toggleInspector")}
             data-testid="toggle-inspector-btn"
           >
@@ -254,8 +321,9 @@ export const OpenUIVoiceCanvas: React.FC<OpenUIVoiceCanvasProps> = ({
           <button
             type="button"
             onClick={toggleSettings}
-            className="handy-oui-icon-btn"
+            className={`handy-oui-icon-btn ${showSettings ? "is-active" : ""}`}
             aria-label={t("openui.actions.toggleSettings")}
+            aria-pressed={showSettings}
             title={t("openui.actions.toggleSettings")}
             data-testid="toggle-settings-btn"
           >
@@ -288,7 +356,6 @@ export const OpenUIVoiceCanvas: React.FC<OpenUIVoiceCanvasProps> = ({
         </div>
       </header>
 
-      {/* Voice / Simulated Voice Command Bar */}
       <div className="handy-oui-command-bar">
         <form onSubmit={handleSubmit} className="handy-oui-input-row">
           <button
@@ -300,12 +367,14 @@ export const OpenUIVoiceCanvas: React.FC<OpenUIVoiceCanvasProps> = ({
                 ? t("openui.actions.stopListening")
                 : t("openui.actions.startListening")
             }
+            aria-pressed={status === "listening"}
             data-testid="voice-mic-btn"
           >
             {status === "listening" ? <MicOff size={16} /> : <Mic size={16} />}
           </button>
 
           <input
+            ref={inputRef}
             type="text"
             value={commandText}
             onChange={(e) => setCommandText(e.target.value)}
@@ -314,6 +383,9 @@ export const OpenUIVoiceCanvas: React.FC<OpenUIVoiceCanvasProps> = ({
                 ? t("openui.placeholders.followUp")
                 : t("openui.placeholders.speakOrType")
             }
+            autoComplete="off"
+            spellCheck={false}
+            data-1p-ignore="true"
             className="handy-oui-command-input"
             aria-label={t("openui.placeholders.commandInputLabel")}
             data-testid="voice-command-input"
@@ -321,6 +393,7 @@ export const OpenUIVoiceCanvas: React.FC<OpenUIVoiceCanvasProps> = ({
 
           <button
             type="submit"
+            disabled={status === "streaming"}
             className="handy-oui-btn handy-oui-btn-primary"
             data-testid="voice-submit-btn"
           >
@@ -329,35 +402,39 @@ export const OpenUIVoiceCanvas: React.FC<OpenUIVoiceCanvasProps> = ({
           </button>
         </form>
 
-        {/* Hero Flow Presets */}
-        <div className="handy-oui-preset-row">
-          {DEMO_PRESETS.map((preset) => (
-            <button
-              key={preset.id}
-              type="button"
-              onClick={() => void runPreset(preset.id)}
-              className={`handy-oui-preset-btn ${
-                activePresetId === preset.id ? "is-active" : ""
-              }`}
-              data-testid={`preset-btn-${preset.id}`}
-            >
-              <span>{preset.label}</span>
-            </button>
-          ))}
+        <div className="handy-oui-subrow">
+          <div className="handy-oui-preset-strip">
+            {DEMO_PRESETS.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => void runPreset(preset.id)}
+                className={`handy-oui-preset-btn ${
+                  activePresetId === preset.id ? "is-active" : ""
+                }`}
+                aria-pressed={activePresetId === preset.id}
+                data-testid={`preset-btn-${preset.id}`}
+              >
+                <span>{preset.label}</span>
+              </button>
+            ))}
+          </div>
         </div>
 
-        {/* Context-Aware Voice Steering Follow-Up Chips */}
         {openuiCode && activePreset && (
           <div
-            className="handy-oui-preset-row"
+            className="handy-oui-followup-strip"
             data-testid="voice-followup-chips"
           >
+            <span className="handy-oui-followup-label">
+              {t("openui.status.sayNext")}
+            </span>
             {activePreset.followUps.map((cmd, idx) => (
               <button
                 key={cmd}
                 type="button"
                 onClick={() => void submitVoiceCommand(cmd)}
-                className="handy-oui-preset-btn is-followup"
+                className="handy-oui-followup-btn"
                 data-testid={`followup-chip-${idx}`}
               >
                 <Mic size={10} />
@@ -368,86 +445,72 @@ export const OpenUIVoiceCanvas: React.FC<OpenUIVoiceCanvasProps> = ({
         )}
       </div>
 
-      {/* Collapsible Pluggable STT + Engine Settings */}
       {showSettings && <OpenUISettingsPanel />}
 
-      {/* Main Generative OpenUI Viewport */}
-      <div className="handy-oui-viewport">
-        {errorMessage && (
-          <div
-            className="handy-oui-status-banner is-error"
-            role="alert"
-            data-testid="openui-error-banner"
-          >
-            <span>{errorMessage}</span>
-          </div>
-        )}
-
-        {lastSteering && (
-          <div
-            className={`handy-oui-status-banner ${
-              lastSteering.ok ? "is-success" : "is-error"
-            }`}
-            data-testid="openui-steering-banner"
-          >
-            <span>
-              {t("openui.status.steered", { summary: lastSteering.summary })}
+      {hudState && (
+        <div
+          className={`handy-oui-hud-bar ${hudState.tone}`}
+          role={hudState.tone === "is-error" ? "alert" : "status"}
+          aria-live="polite"
+          data-testid="openui-hud-bar"
+        >
+          <div className="handy-oui-hud-primary" data-testid={hudState.testId}>
+            <span className="handy-oui-hud-dot" aria-hidden="true" />
+            <span className="handy-oui-hud-status-text">
+              {hudState.primary}
             </span>
           </div>
-        )}
-
-        {lastPaste && (
-          <div
-            className="handy-oui-status-banner is-success"
-            data-testid="openui-paste-banner"
-          >
-            <span>{lastPaste.message}</span>
-          </div>
-        )}
-
-        {openuiCode ? (
-          <>
-            {activeTranscript && (
-              <div className="handy-oui-status-banner">
-                <span>
-                  {t("openui.status.heard", { text: activeTranscript })}
-                </span>
-                {renderSource && (
-                  <span className="handy-oui-chip">
-                    {lastLatencyMs !== null
-                      ? `${renderSource} · ${lastLatencyMs}ms`
-                      : renderSource}
-                  </span>
-                )}
-              </div>
+          <div className="handy-oui-hud-meta">
+            {showSecondaryTranscript && (
+              <span
+                className="handy-oui-hud-transcript"
+                title={activeTranscript}
+              >
+                {t("openui.status.heardShort", { text: activeTranscript })}
+              </span>
             )}
+            {renderSource && (
+              <span className="handy-oui-hud-latency">
+                {lastLatencyMs !== null
+                  ? `${renderSource} · ${lastLatencyMs}ms`
+                  : renderSource}
+              </span>
+            )}
+          </div>
+        </div>
+      )}
 
-            <ThemeProvider mode={isLightTheme ? "light" : "dark"}>
-              <Renderer
-                response={openuiCode}
-                isStreaming={status === "streaming"}
-                library={handyOpenUiLibrary}
-                onAction={(event) => {
-                  if (event.type === "continue_conversation" && event.humanFriendlyMessage) {
-                    void submitVoiceCommand(event.humanFriendlyMessage);
-                  } else if (
-                    event.humanFriendlyMessage &&
-                    /\bpaste\b/i.test(event.humanFriendlyMessage)
-                  ) {
-                    void pasteIntoActiveApp(event.humanFriendlyMessage);
-                  }
-                }}
-              />
-            </ThemeProvider>
-          </>
+      <div className="handy-oui-viewport">
+        {openuiCode ? (
+          <ThemeProvider mode={isLightTheme ? "light" : "dark"}>
+            <Renderer
+              response={openuiCode}
+              isStreaming={status === "streaming"}
+              library={handyOpenUiLibrary}
+              onAction={(event) => {
+                if (
+                  event.type === "continue_conversation" &&
+                  event.humanFriendlyMessage
+                ) {
+                  void submitVoiceCommand(event.humanFriendlyMessage);
+                } else if (
+                  event.humanFriendlyMessage &&
+                  /\bpaste\b/i.test(event.humanFriendlyMessage)
+                ) {
+                  void pasteIntoActiveApp(event.humanFriendlyMessage);
+                }
+              }}
+            />
+          </ThemeProvider>
         ) : (
-          <div className="handy-oui-empty-stage" data-testid="openui-empty-stage">
-            <div className="handy-oui-mark" style={{ width: 42, height: 42 }}>
-              <HandyHand width={24} height={24} />
+          <div
+            className="handy-oui-empty-stage"
+            data-testid="openui-empty-stage"
+          >
+            <div className="handy-oui-mark" style={{ width: 40, height: 40 }}>
+              <HandyHand width={22} height={22} />
             </div>
-            <h3 className="handy-oui-empty-title">
-              {t("openui.empty.title")}
-            </h3>
+            <h3 className="handy-oui-empty-title">{t("openui.empty.title")}</h3>
             <p className="handy-oui-empty-subtitle">
               {t("openui.empty.subtitle")}
             </p>
@@ -455,9 +518,11 @@ export const OpenUIVoiceCanvas: React.FC<OpenUIVoiceCanvasProps> = ({
         )}
       </div>
 
-      {/* Expandable ui-sdk Agent Snapshot Inspector */}
       {showInspector && (
-        <div className="handy-oui-drawer" data-testid="agent-inspector-drawer">
+        <div
+          className="handy-oui-drawer is-bottom"
+          data-testid="agent-inspector-drawer"
+        >
           <div className="handy-oui-card-header">
             <span className="handy-oui-card-title">
               {t("openui.inspector.title")}

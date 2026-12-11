@@ -70,12 +70,7 @@ function savePersistedConfig(cfg: PersistedOpenUiConfig): void {
 }
 
 export type CanvasStatus =
-  | "idle"
-  | "listening"
-  | "streaming"
-  | "steering"
-  | "ready"
-  | "error";
+  "idle" | "listening" | "streaming" | "steering" | "ready" | "error";
 
 export interface ActivityEntry {
   id: string;
@@ -95,7 +90,8 @@ interface OpenUIStoreState {
   activeTranscript: string;
   openuiCode: string;
   activePresetId: DemoPreset["id"] | null;
-  renderSource: "nebius" | "openui-gateway" | "custom" | "demo" | "realtime" | null;
+  renderSource:
+    "nebius" | "openui-gateway" | "custom" | "demo" | "realtime" | null;
   lastLatencyMs: number | null;
   lastSteering: VoiceSteeringExecution | null;
   lastPaste: PasteBridgeResult | null;
@@ -114,7 +110,10 @@ interface OpenUIStoreState {
     openaiRealtimeModel?: string;
   }) => void;
   setListening: (listening: boolean, interimTranscript?: string) => void;
-  submitVoiceCommand: (transcript: string, forceRender?: boolean) => Promise<void>;
+  submitVoiceCommand: (
+    transcript: string,
+    forceRender?: boolean,
+  ) => Promise<void>;
   runPreset: (presetId: DemoPreset["id"]) => Promise<void>;
   connectRealtime: () => Promise<void>;
   disconnectRealtime: () => void;
@@ -268,9 +267,11 @@ export const useOpenUIStore = create<OpenUIStoreState>((set, get) => {
         });
 
         if (outcome.kind === "steered") {
+          const isPasteAction = /paste/i.test(outcome.execution.summary);
           set((prev) => ({
             status: "ready",
             lastSteering: outcome.execution,
+            lastPaste: isPasteAction ? prev.lastPaste : null,
             agentSnapshot: outcome.execution.snapshotAfter,
             activity: prependActivity(prev.activity, {
               id: `steer-${Date.now()}`,
@@ -305,7 +306,9 @@ export const useOpenUIStore = create<OpenUIStoreState>((set, get) => {
           return;
         }
         const message =
-          err instanceof Error ? err.message : "Failed to generate OpenUI canvas";
+          err instanceof Error
+            ? err.message
+            : "Failed to generate OpenUI canvas";
         set((prev) => ({
           status: "error",
           errorMessage: message,
@@ -355,7 +358,8 @@ export const useOpenUIStore = create<OpenUIStoreState>((set, get) => {
             set({
               realtimeStatus,
               realtimeDetail: detail ?? null,
-              errorMessage: realtimeStatus === "error" ? (detail ?? null) : null,
+              errorMessage:
+                realtimeStatus === "error" ? (detail ?? null) : null,
             });
           },
           onToolActivity: (toolName, detail) => {

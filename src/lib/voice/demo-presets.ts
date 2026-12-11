@@ -45,7 +45,7 @@ drafter = ReplyDrafter("Reply to Maya Chen", "maya@studio.dev", "Re: Friday Desi
       "Paste decision into active app",
     ],
     openuiLang: `root = Col([comparator])
-comparator = OptionComparator("Compare Voice App Hosting Tiers", "Say 'filter under $50' or adjust max budget live", "$", [{id: "starter", name: "Edge Starter", priceMonthly: 19, badge: "Best Value", highlights: ["Global edge CDN", "1M requests/mo", "Zero cold start"], tradeoff: "10s worker limit", recommended: true}, {id: "pro", name: "Builder Pro", priceMonthly: 45, highlights: ["Dedicated inference proxy", "10M requests/mo", "WebSocket + WebRTC relay"], tradeoff: "Single region failover"}, {id: "scale", name: "Team Scale", priceMonthly: 119, highlights: ["Multi-region active-active", "SOC2 audit logs", "99.95% SLA"], tradeoff: "Higher monthly base"}])`,
+comparator = OptionComparator("Compare Voice App Hosting Tiers", "Say “filter under $50” or adjust max budget live", "$", [{id: "starter", name: "Edge Starter", priceMonthly: 19, badge: "Best Value", highlights: ["Global edge CDN", "1M requests/mo", "Zero cold start"], tradeoff: "10s worker limit", recommended: true}, {id: "pro", name: "Builder Pro", priceMonthly: 45, highlights: ["Dedicated inference proxy", "10M requests/mo", "WebSocket + WebRTC relay"], tradeoff: "Single region failover"}, {id: "scale", name: "Team Scale", priceMonthly: 119, highlights: ["Multi-region active-active", "SOC2 audit logs", "99.95% SLA"], tradeoff: "Higher monthly base"}])`,
   },
   {
     id: "focus",
