@@ -1,3 +1,60 @@
+# Handy OpenUI (`handy-openui`)
+
+> **Burn The Chat — Wildcard / Application Track Entry** extending [cjpais/Handy](https://github.com/cjpais/Handy) (MIT, Tauri 2 + Rust + React 19 + Vite) into a **voice-driven floating generative UI**.
+
+Press a global hotkey anywhere on your desktop (`Ctrl+Alt+O` on Windows/Linux, `Option+Shift+O` on macOS), speak your intent, and a floating glassmorphic **OpenUI Voice Canvas** materializes over your active app with the exact interactive screen you need — prioritized checklists, multi-tone reply composers, live budget comparators, or countdown focus planners — no chat window, no typing. Keep speaking to steer any mounted control hands-free via `@ui-sdk/react` `createAgent()` (`snapshot()` + `act()`), then paste the finished result straight back into your active app via Handy's native clipboard/paste pipeline.
+
+## Architecture Highlights
+
+- **Generative UI Runtime:** `@openuidev/react-lang` + `@openuidev/lang-core` + `@openuidev/intelligent-ui-library` extended with 4 voice-optimized interactive widgets (`VoiceChecklist`, `ReplyDrafter`, `OptionComparator`, `FocusPlanner`).
+- **React 19 + `@ui-sdk/react` Hands-Free Voice Steering:** Upgraded cleanly to React 19 so every custom control (`Checkbox`, `SegmentedControl`, `Textarea`, `Input`, `Button`) registers automatically with `createAgent()`. Spoken follow-ups like *"check off item 2"*, *"switch tone to concise"*, *"filter under $50"*, *"start timer"*, or *"paste into active app"* inspect `agent.snapshot()` and drive mounted controls directly with `agent.act()`.
+- **Two-Mode Voice-to-UI Engine:**
+  1. **Free / Open-Weights Mode (Default, $0 cost):** Local offline STT transcript -> **Nebius Token Factory** (OpenAI-compatible endpoint) or **OpenUI Gateway** (free tier) -> streams OpenUI Lang directly into the floating overlay. Includes **Simulated Demo Mode** when no API key is set so every voice flow works out of the box.
+  2. **Live Voice Mode (Optional `OPENAI_API_KEY`):** OpenAI Realtime API over WebRTC (`src/lib/voice/realtime-client.ts`) exposing `render_ui`, `snapshot_ui`, `act_ui`, and `paste_result` tool calls for continuous spoken refinement.
+- **Native Tauri 2 Overlay + Paste-Back:** Dedicated floating `openui_overlay` window (`src-tauri/src/openui_overlay.rs`), global shortcut binding `transcribe_openui`, and `paste_openui_text` command (`src-tauri/src/commands/openui.rs`) that hides the overlay so focus returns to your previous app and delegates to Handy's battle-tested cross-platform `clipboard::paste` worker.
+
+## Quick Start (Standalone Web Preview & Playwright Tests)
+
+```bash
+pnpm install --ignore-scripts
+pnpm dev                 # Open http://localhost:1420 (full OpenUI Voice Canvas in browser)
+pnpm run build           # TypeScript typecheck + Vite production build (3 entry points)
+pnpm run test:playwright # Run headless Playwright E2E voice-steering tests
+```
+
+## Native Desktop Build (Windows 10 / macOS / Linux)
+
+1. Install [Rust](https://rustup.rs/) (`rustup-init.exe` on Windows 10 with MSVC 2022 Build Tools), [CMake](https://cmake.org/download/), and platform prerequisites from [BUILD.md](BUILD.md) (on Windows 10, install [Vulkan SDK](https://vulkan.lunarg.com/sdk/home) via `winget install KhronosGroup.VulkanSDK`).
+2. Download Silero VAD model required by Handy:
+   ```bash
+   mkdir -p src-tauri/resources/models
+   curl -L -o src-tauri/resources/models/silero-vad-v6.2-F32.gguf https://huggingface.co/handy-computer/silero-vad-v6.2-gguf/resolve/main/silero-vad-v6.2-gguf
+   ```
+3. Launch native Tauri app:
+   ```bash
+   pnpm tauri dev
+   ```
+4. Press `Ctrl+Alt+O` (Windows/Linux) or `Option+Shift+O` (macOS) from any app to speak into the floating OpenUI Voice Canvas, or open the **Voice Canvas** tab in Handy's sidebar.
+
+## Swapping in Your Custom Hugging Face Open-Weights STT Model
+
+Handy's offline **Parakeet V3** and **Whisper** models work out of the box at $0 cost behind `src/lib/voice/stt-provider.ts`. To drop in your own Hugging Face open-weights STT model with **zero UI code changes**:
+
+### Option A — Offline Local GGML/GGUF Drop-In (Recommended, $0 offline)
+1. Download or quantize your Hugging Face STT model to GGML/GGUF format.
+2. Place the model file inside Handy's `models/` directory (openable via Settings -> Open App Data Folder -> `models/`).
+3. In the OpenUI Voice Canvas, click the **Settings** icon (`Configure STT & OpenUI engine`).
+4. Select **Custom Hugging Face STT**, enter your Hugging Face Repo ID (for display/provenance) and the local model filename/ID in **Local GGUF Model ID**.
+5. Handy automatically calls `rescan_local_models` + `set_active_model` in `src/lib/voice/stt-provider.ts`, routing your global hotkey through your custom weights.
+
+### Option B — Remote Hugging Face / OpenAI-Compatible STT Endpoint
+1. Open **Settings** in the OpenUI Voice Canvas and choose **Custom Hugging Face STT**.
+2. Set **Hugging Face Repo ID** (e.g. `your-org/your-stt-model`) and **Custom STT Endpoint** (either a Hugging Face Inference URL `https://api-inference.huggingface.co/models/<repo>` or an OpenAI-compatible `/v1/audio/transcriptions` URL).
+3. Optionally configure your bearer token in `SttProviderConfig.customApiKey`; `CustomHuggingFaceSttProvider.transcribeBlob()` handles multipart `/audio/transcriptions` and raw audio POST formats automatically.
+
+---
+
+*Original upstream Handy README follows below:*
 # Handy
 
 [![Discord](https://img.shields.io/badge/Discord-%235865F2.svg?style=for-the-badge&logo=discord&logoColor=white)](https://discord.com/invite/WVBeWsNXK4)

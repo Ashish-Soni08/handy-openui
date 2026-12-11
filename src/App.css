@@ -1,5 +1,6 @@
 /* Scope class detection to src/: scanning the project root walks Rust build
    output and made the first dev CSS compile take ~16s. */
+@layer ui-sdk;
 @import "tailwindcss" source(".");
 @import "./styles/theme.css";
 

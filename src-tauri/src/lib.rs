@@ -18,6 +18,7 @@ mod llm_client;
 mod managers;
 mod memory;
 mod notices;
+mod openui_overlay;
 mod overlay;
 mod paste_tx;
 pub mod portable;
@@ -394,8 +395,9 @@ fn initialize_core_logic(app_handle: &AppHandle) {
         settings::get_settings(app_handle).autostart_enabled,
     );
 
-    // Create the recording overlay window (hidden by default)
+    // Create the recording overlay window and OpenUI Voice Canvas overlay (hidden by default)
     utils::create_recording_overlay(app_handle);
+    openui_overlay::create_openui_overlay(app_handle);
 }
 
 #[tauri::command]
@@ -775,6 +777,11 @@ pub fn run(cli_args: CliArgs) {
             commands::initialize_enigo,
             commands::initialize_shortcuts,
             commands::complete_onboarding,
+            commands::openui::toggle_openui_overlay,
+            commands::openui::show_openui_overlay,
+            commands::openui::hide_openui_overlay,
+            commands::openui::send_transcript_to_openui,
+            commands::openui::paste_openui_text,
             commands::models::get_available_models,
             commands::models::get_model_info,
             commands::models::download_model,

@@ -19,7 +19,8 @@
     "postProcessing": "후처리",
     "history": "히스토리",
     "debug": "디버그",
-    "about": "정보"
+    "about": "정보",
+    "openui": "Voice Canvas"
   },
   "onboarding": {
     "customModelDescription": "공식 지원되지 않음",
@@ -348,6 +349,10 @@
           "transcribe_with_post_process": {
             "name": "후처리 단축키",
             "description": "선택 사항: 항상 AI 후처리를 적용하는 전용 단축키입니다."
+          },
+          "transcribe_openui": {
+            "name": "OpenUI Voice Canvas Hotkey",
+            "description": "Speaks a request to materialize or steer the floating OpenUI Voice Canvas."
           }
         },
         "errors": {
@@ -996,5 +1001,124 @@
     "learnMore": "해결 방법",
     "recorderBlocked": "지금은 단축키를 등록할 수 없습니다. macOS Secure Input이 키 이벤트를 차단하고 있습니다. Secure Input 경고를 먼저 해결하세요.",
     "dismiss": "닫기"
+  },
+  "openui": {
+    "title": "Handy OpenUI Voice Canvas",
+    "badges": {
+      "freeMode": "Free / Open-Weights ($0)",
+      "demoMode": "Simulated Demo Mode",
+      "realtimeLive": "Realtime WebRTC · Live",
+      "realtimeReady": "OpenAI Realtime",
+      "controls": "{{count}} voice controls"
+    },
+    "actions": {
+      "runCommand": "Run",
+      "startListening": "Start voice capture",
+      "stopListening": "Stop voice capture",
+      "toggleInspector": "Toggle ui-sdk agent snapshot",
+      "toggleSettings": "Configure STT & OpenUI engine",
+      "clearCanvas": "Clear canvas",
+      "closeOverlay": "Hide floating overlay",
+      "pasteIntoActiveApp": "Paste into Active App"
+    },
+    "placeholders": {
+      "commandInputLabel": "Voice command or follow-up",
+      "speakOrType": "Speak a command or type one (e.g. 'turn my notes into a prioritized checklist')...",
+      "followUp": "Keep speaking to steer this UI (e.g. 'check off item 2', 'switch tone to concise', 'filter under $50')..."
+    },
+    "status": {
+      "heard": "Heard: \"{{text}}\"",
+      "steered": "Voice steering applied: {{summary}}"
+    },
+    "empty": {
+      "title": "Speak anywhere. Materialize the exact UI.",
+      "subtitle": "Press your Handy global hotkey — or pick a simulated voice command above — to stream an interactive OpenUI canvas right over your desktop."
+    },
+    "inspector": {
+      "title": "@ui-sdk/react createAgent() Snapshot",
+      "refresh": "Refresh"
+    },
+    "checklist": {
+      "progress": "{{done}} / {{total}} done",
+      "filterLabel": "Checklist filter",
+      "filters": {
+        "all": "All",
+        "open": "Open",
+        "high": "High",
+        "done": "Done"
+      },
+      "priority": {
+        "high": "High",
+        "medium": "Medium",
+        "low": "Low"
+      },
+      "sortPriority": "Sort by Priority",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "pasteChecklist": "Paste Checklist",
+      "voiceHint": "Try saying: \"check off item 2\" or \"show only high priority\""
+    },
+    "reply": {
+      "tones": {
+        "concise": "Concise",
+        "warm": "Warm",
+        "direct": "Direct"
+      },
+      "copyDraft": "Copy",
+      "copied": "Copied draft to clipboard",
+      "voiceHint": "Try saying: \"switch tone to concise\" or \"paste into active app\""
+    },
+    "comparator": {
+      "showing": "{{shown}} / {{total}} shown",
+      "all": "All",
+      "under50": "Under $50",
+      "under100": "Under $100",
+      "maxPlaceholder": "Max / mo",
+      "noMatches": "No options match the current budget filter.",
+      "topPick": "Top Pick",
+      "perMonth": "/mo",
+      "select": "Select",
+      "selected": "Selected",
+      "pasteDecision": "Paste Decision",
+      "voiceHint": "Try saying: \"filter under $50\" or \"paste decision into active app\""
+    },
+    "focus": {
+      "running": "Running",
+      "paused": "Paused",
+      "start": "Start",
+      "pause": "Pause",
+      "reset": "Reset",
+      "atMinute": "@ {{minute}}m",
+      "pastePlan": "Paste Plan",
+      "voiceHint": "Try saying: \"start timer\", \"check off milestone 1\", or \"pause timer\""
+    },
+    "settings": {
+      "title": "Voice-to-UI Configuration",
+      "subtitle": "Pluggable offline STT + zero-cost OpenUI streaming (with optional OpenAI Realtime WebRTC).",
+      "sttSection": "Pluggable STT Model Registry",
+      "sttModelLabel": "Speech-to-Text Model",
+      "hfRepoLabel": "Hugging Face Repo ID",
+      "hfLocalModelLabel": "Local GGUF Model ID (in Handy models/)",
+      "hfEndpointLabel": "Custom STT Endpoint (optional)",
+      "engineSection": "Two-Mode Voice-to-UI Engine",
+      "modeLabel": "Voice Engine Mode",
+      "modes": {
+        "free": "Free / Open-Weights ($0 default)",
+        "demo": "Simulated Demo Mode (no API keys)",
+        "realtime": "OpenAI Realtime Live Voice (WebRTC)"
+      },
+      "freeProviderLabel": "OpenUI LLM Provider",
+      "providers": {
+        "nebius": "Nebius Token Factory (Free Credits)",
+        "openuiGateway": "OpenUI Gateway (Free Tier)",
+        "custom": "Custom OpenAI-Compatible (Ollama / vLLM)"
+      },
+      "apiKeyLabel": "API Key (leave empty for Demo fallback)",
+      "modelLabel": "Model",
+      "baseUrlLabel": "Base URL",
+      "openaiKeyLabel": "OPENAI_API_KEY",
+      "connectRealtime": "Connect Live Voice",
+      "disconnectRealtime": "Disconnect"
+    }
   }
 }

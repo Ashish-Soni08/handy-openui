@@ -12,6 +12,7 @@ import {
   PostProcessingSettings,
   ModelsSettings,
 } from "./settings";
+import { OpenUIVoiceCanvas } from "@/features/openui/OpenUIVoiceCanvas";
 
 export type SidebarSection = keyof typeof SECTIONS_CONFIG;
 
@@ -32,6 +33,12 @@ interface SectionConfig {
 }
 
 export const SECTIONS_CONFIG = {
+  openui: {
+    labelKey: "sidebar.openui",
+    icon: Sparkles,
+    component: OpenUIVoiceCanvas,
+    enabled: () => true,
+  },
   general: {
     labelKey: "sidebar.general",
     icon: HandyHand,

@@ -3,6 +3,7 @@ import { initReactI18next } from "react-i18next";
 import { locale } from "@tauri-apps/plugin-os";
 import { LANGUAGE_METADATA } from "./languages";
 import { commands } from "@/bindings";
+import { isTauriRuntime } from "@/lib/voice/runtime";
 import {
   getLanguageDirection,
   updateDocumentDirection,
@@ -101,6 +102,7 @@ i18n.use(initReactI18next).init({
 
 // Sync language from app settings
 export const syncLanguageFromSettings = async () => {
+  if (!isTauriRuntime()) return;
   try {
     const result = await commands.getAppSettings();
     if (result.status === "ok" && result.data.app_language) {

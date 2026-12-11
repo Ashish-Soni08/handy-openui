@@ -997,6 +997,22 @@ pub fn get_default_settings() -> AppSettings {
             current_binding: default_post_process_shortcut.to_string(),
         },
     );
+    #[cfg(target_os = "macos")]
+    let default_openui_shortcut = "option+shift+o";
+    #[cfg(not(target_os = "macos"))]
+    let default_openui_shortcut = "ctrl+alt+o";
+
+    bindings.insert(
+        "transcribe_openui".to_string(),
+        ShortcutBinding {
+            id: "transcribe_openui".to_string(),
+            name: "OpenUI Voice Canvas".to_string(),
+            description: "Speaks a request to materialize or steer the floating OpenUI canvas."
+                .to_string(),
+            default_binding: default_openui_shortcut.to_string(),
+            current_binding: default_openui_shortcut.to_string(),
+        },
+    );
     bindings.insert(
         "cancel".to_string(),
         ShortcutBinding {

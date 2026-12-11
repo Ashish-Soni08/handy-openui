@@ -1,8 +1,12 @@
+import "@/lib/voice/ui-agent";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { platform } from "@tauri-apps/plugin-os";
-import App from "./App";
+import { OpenUIWebStage } from "./features/openui/OpenUIWebStage";
+
+const NativeHandyApp = React.lazy(() => import("./App"));
 import { installCompatShims } from "./lib/compat";
+import { isTauriRuntime } from "./lib/voice/runtime";
 import {
   applyTheme,
   getStoredTheme,
@@ -12,26 +16,40 @@ import {
 installCompatShims();
 
 // Set platform before render so CSS can scope per-platform (e.g. scrollbar styles)
-document.documentElement.dataset.platform = platform();
+document.documentElement.dataset.platform = isTauriRuntime()
+  ? platform()
+  : "web";
 
 // Apply the last-known theme synchronously before render to avoid a flash of
 // the wrong palette, then reconcile with the persisted setting once it loads.
 applyTheme(getStoredTheme());
-syncThemeFromSettings();
+if (isTauriRuntime()) {
+  syncThemeFromSettings();
+}
 
 // Initialize i18n
 import "./i18n";
 
-// Initialize model store (loads models and sets up event listeners)
-import { useModelStore } from "./stores/modelStore";
-import { useNoticeStore } from "./stores/noticeStore";
-import { useTranscriptionJobsStore } from "./stores/transcriptionJobsStore";
-useModelStore.getState().initialize();
-useTranscriptionJobsStore.getState().initialize();
-useNoticeStore.getState().initialize();
+if (isTauriRuntime()) {
+  void Promise.all([
+    import("./stores/modelStore"),
+    import("./stores/noticeStore"),
+    import("./stores/transcriptionJobsStore"),
+  ]).then(([modelMod, noticeMod, jobsMod]) => {
+    modelMod.useModelStore.getState().initialize();
+    jobsMod.useTranscriptionJobsStore.getState().initialize();
+    noticeMod.useNoticeStore.getState().initialize();
+  });
+}
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
-    <App />
+    {isTauriRuntime() ? (
+      <React.Suspense fallback={null}>
+        <NativeHandyApp />
+      </React.Suspense>
+    ) : (
+      <OpenUIWebStage />
+    )}
   </React.StrictMode>,
 );

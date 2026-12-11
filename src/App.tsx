@@ -36,6 +36,8 @@ import { commands } from "@/bindings";
 import { deleteRetiredModel } from "@/lib/models/retired";
 import { NoticePanel } from "@/components/notices/NoticePanel";
 import { getLanguageDirection, initializeRTL } from "@/lib/utils/rtl";
+import { isTauriRuntime } from "@/lib/voice/runtime";
+import { OpenUIWebStage } from "@/features/openui/OpenUIWebStage";
 
 // flow is first-run onboarding; the rest are single screens for returning users.
 type OnboardingStep =
@@ -100,9 +102,12 @@ function App() {
     settingsScrollRef.current?.scrollTo({ top: 0 });
   }, [currentSection]);
 
+  const isStandaloneWeb = !isTauriRuntime();
+
   useEffect(() => {
+    if (isStandaloneWeb) return;
     checkOnboardingStatus();
-  }, []);
+  }, [isStandaloneWeb]);
 
   // Initialize RTL direction when language changes
   useEffect(() => {
@@ -264,6 +269,10 @@ function App() {
     }
     setOnboardingStep("done");
   };
+
+  if (isStandaloneWeb) {
+    return <OpenUIWebStage />;
+  }
 
   // Still checking onboarding status
   if (onboardingStep === null) {

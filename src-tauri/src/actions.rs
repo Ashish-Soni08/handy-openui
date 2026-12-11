@@ -134,6 +134,7 @@ pub trait ShortcutAction: Send + Sync {
 // Transcribe Action
 struct TranscribeAction {
     post_process: bool,
+    openui_overlay: bool,
 }
 
 /// Field name for structured output JSON schema
@@ -675,6 +676,9 @@ impl ShortcutAction for TranscribeAction {
         }
 
         if recording_error.is_none() {
+            if self.openui_overlay {
+                crate::openui_overlay::emit_openui_recording_state(app, true);
+            }
             // Dynamically register the cancel shortcut in a separate task to avoid deadlock
             shortcut::register_cancel_shortcut(app);
         } else {
@@ -737,6 +741,10 @@ impl ShortcutAction for TranscribeAction {
 
         let binding_id = binding_id.to_string(); // Clone binding_id for the async task
         let post_process = self.post_process;
+        let openui_overlay = self.openui_overlay;
+        if openui_overlay {
+            crate::openui_overlay::emit_openui_recording_state(app, false);
+        }
         let cancel_generation = rm.cancel_generation();
 
         tauri::async_runtime::spawn(async move {
@@ -887,6 +895,24 @@ impl ShortcutAction for TranscribeAction {
 
                             if final_text.is_empty() {
                                 finish_without_text(&ah, input_silent, sample_count, stop_time);
+                            } else if openui_overlay {
+                                if let Err(err) = crate::openui_overlay::emit_openui_transcript(
+                                    &ah,
+                                    final_text,
+                                ) {
+                                    error!(
+                                        "Failed to send transcript to OpenUI overlay: {}",
+                                        err
+                                    );
+                                }
+                                utils::hide_recording_overlay(&ah);
+                                set_tray_state(&ah, TrayIconState::Idle);
+                                emit_transcription_complete(
+                                    &ah,
+                                    TranscriptionOutcome::Typed,
+                                    sample_count,
+                                    stop_time,
+                                );
                             } else {
                                 let ah_clone = ah.clone();
                                 let paste_time = Instant::now();
@@ -1093,11 +1119,22 @@ pub static ACTION_MAP: Lazy<HashMap<String, Arc<dyn ShortcutAction>>> = Lazy::ne
         "transcribe".to_string(),
         Arc::new(TranscribeAction {
             post_process: false,
+            openui_overlay: false,
         }) as Arc<dyn ShortcutAction>,
     );
     map.insert(
         "transcribe_with_post_process".to_string(),
-        Arc::new(TranscribeAction { post_process: true }) as Arc<dyn ShortcutAction>,
+        Arc::new(TranscribeAction {
+            post_process: true,
+            openui_overlay: false,
+        }) as Arc<dyn ShortcutAction>,
+    );
+    map.insert(
+        "transcribe_openui".to_string(),
+        Arc::new(TranscribeAction {
+            post_process: false,
+            openui_overlay: true,
+        }) as Arc<dyn ShortcutAction>,
     );
     map.insert(
         "cancel".to_string(),
